@@ -1,5 +1,7 @@
 package ecommerce.modelo.produto;
 
+import java.util.Locale;
+
 import ecommerce.excecao.EstoqueInsuficienteException;
 
 /**
@@ -8,6 +10,10 @@ import ecommerce.excecao.EstoqueInsuficienteException;
  */
 public abstract class Produto {
 
+    /** Separador de campos nos arquivos .txt. Não pode aparecer dentro dos textos. */
+    protected static final String SEPARADOR = ";";
+    private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
+
     private String codigo;
     private String nome;
     private String descricao;
@@ -15,10 +21,24 @@ public abstract class Produto {
     private double preco;
     private int estoque;
 
-    /** Construtor comum; deve validar os dados via setters. */
+    /** Construtor comum; valida os dados via setters. */
     public Produto(String codigo, String nome, String descricao,
                    String categoria, double preco, int estoque) {
-        // TODO
+        setCodigo(codigo);
+        setNome(nome);
+        setDescricao(descricao);
+        setCategoria(categoria);
+        setPreco(preco);
+        setEstoque(estoque);
+    }
+
+    /** Valida texto obrigatório e sem o separador do arquivo. @return o texto sem espaços nas pontas. */
+    protected static String validarTexto(String valor, String campo) {
+        if (valor == null || valor.trim().isEmpty())
+            throw new IllegalArgumentException(campo + " não pode ser vazio.");
+        if (valor.contains(SEPARADOR))
+            throw new IllegalArgumentException(campo + " não pode conter o caractere '" + SEPARADOR + "'.");
+        return valor.trim();
     }
 
     // ---- Métodos abstratos (cada subclasse define a sua regra) ----
@@ -38,81 +58,84 @@ public abstract class Produto {
     /** @return rótulo do tipo, ex.: "FISICO" ou "DIGITAL" (usado na persistência e na GUI). */
     public abstract String getTipo();
 
-    /** @return atributos específicos do tipo serializados para o .txt (ex.: peso, ou tamanho;link). */
+    /** @return atributos específicos do tipo, SEM separador inicial (ex.: "0.250" ou "350.00;http://..."). */
     public abstract String atributosEspecificosParaTexto();
 
     // ---- Estoque ----
 
-    /** Baixa o estoque (ignorado em produto digital). */
+    /** Baixa o estoque. Subclasses com estoque ilimitado sobrescrevem. */
     public void baixarEstoque(int quantidade) throws EstoqueInsuficienteException {
-        // TODO
+        if (quantidade <= 0)
+            throw new IllegalArgumentException("Quantidade deve ser maior que zero.");
+        if (!estaDisponivel(quantidade))
+            throw new EstoqueInsuficienteException(
+                    "Estoque insuficiente para '" + nome + "': disponível " + estoque + ", solicitado " + quantidade + ".");
+        estoque -= quantidade;
     }
 
-    /** Devolve ao estoque (usado no cancelamento; ignorado em produto digital). */
+    /** Devolve ao estoque (usado no cancelamento). Subclasses com estoque ilimitado sobrescrevem. */
     public void devolverEstoque(int quantidade) {
-        // TODO
+        if (quantidade <= 0)
+            throw new IllegalArgumentException("Quantidade deve ser maior que zero.");
+        estoque += quantidade;
     }
 
     // ---- Getters / Setters (setters com validação) ----
 
-    public String getCodigo() { 
-        return this.codigo; 
+    public String getCodigo() {
+        return codigo;
     }
-    public String getNome() { 
-        return this.nome;
+    /** O código é definido na criação e não pode ser alterado depois. */
+    private void setCodigo(String codigo) {
+        this.codigo = validarTexto(codigo, "Código");
     }
-    public void setNome(String nome) {
-        if (nome == null || nome.trim().isEmpty()) {
-            throw new IllegalArgumentException("Nome não pode ser vazio.");
-        }
-        this.nome = nome.trim();
+    public String getNome() {
+        return nome;
     }
-    public String getDescricao() { 
-        return this.descricao;
+    public final void setNome(String nome) {
+        this.nome = validarTexto(nome, "Nome");
     }
-    public void setDescricao(String descricao) {
-        if(descricao == null || descricao.trim().isEmpty()){
-            throw new IllegalArgumentException("Descrição não pode ser vazia");
-        }
-        this.descricao = descricao.trim();
+    public String getDescricao() {
+        return descricao;
+    }
+    public final void setDescricao(String descricao) {
+        this.descricao = validarTexto(descricao, "Descrição");
     }
     public String getCategoria() {
-        return this.categoria;
+        return categoria;
     }
-    public void setCategoria(String categoria) { 
-        if(categoria == null || categoria.trim().isEmpty()){
-            throw new IllegalArgumentException("Categora não pode ser vazia");
-        }
-        this.categoria = categoria.trim();
+    public final void setCategoria(String categoria) {
+        this.categoria = validarTexto(categoria, "Categoria");
     }
-    public double getPreco() { 
-        return this.preco;
+    public double getPreco() {
+        return preco;
     }
     /** @throws IllegalArgumentException se preço negativo ou zero. */
-    public void setPreco(double preco) { 
-        if(preco <= 0){
-            throw new IllegalArgumentException("Preco negativo ou zero não permitido");
-        }
+    public final void setPreco(double preco) {
+        if (preco <= 0)
+            throw new IllegalArgumentException("Preço deve ser maior que zero.");
         this.preco = preco;
     }
     public int getEstoque() {
-        return this.estoque;
+        return estoque;
     }
     /** @throws IllegalArgumentException se estoque negativo. */
-    public void setEstoque(int estoque) {
-        if(estoque < 0){
-            throw new IllegalArgumentException("Estoque negativo não permitido");
-        }
+    public final void setEstoque(int estoque) {
+        if (estoque < 0)
+            throw new IllegalArgumentException("Estoque negativo não permitido.");
         this.estoque = estoque;
     }
 
-    /** Serializa o produto em uma linha do arquivo produtos.txt. */
-    public String paraLinhaTexto() { 
-        return String.format("%s;%s;%s;%s;%s;%2f;%d",getTipo(),codigo,nome, descricao, categoria,preco,estoque) + atributosEspecificosParaTexto();
+    /** Serializa o produto em uma linha do arquivo produtos.txt (usa Locale.US: ponto decimal). */
+    public String paraLinhaTexto() {
+        return String.format(Locale.US, "%s;%s;%s;%s;%s;%.2f;%d;%s",
+                getTipo(), codigo, nome, descricao, categoria, preco, estoque,
+                atributosEspecificosParaTexto());
     }
 
+    /** Texto para exibição (listas, mensagens). Não é o formato do arquivo. */
     @Override
-    public String toString() { 
-        return codigo + "-" + nome + "-" + (this.categoria) + "-" + preco;
+    public String toString() {
+        return String.format(PT_BR, "%s - %s (%s) - R$ %.2f", codigo, nome, categoria, preco);
     }
 }

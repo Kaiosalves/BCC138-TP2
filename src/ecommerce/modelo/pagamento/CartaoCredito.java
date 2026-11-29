@@ -1,8 +1,11 @@
 package ecommerce.modelo.pagamento;
 
-
 /** Cartão: até 6x; sem juros até 3x; a partir da 4ª parcela, juros de 2% ao mês. */
 public class CartaoCredito extends FormaPagamento {
+
+    private static final int PARCELAS_MAXIMAS = 6;
+    private static final int PARCELAS_SEM_JUROS = 3;
+    private static final double JUROS_MENSAL = 0.02;
 
     private int parcelas;
 
@@ -11,36 +14,42 @@ public class CartaoCredito extends FormaPagamento {
         setParcelas(parcelas);
     }
 
-    public int getParcelas() { 
+    public int getParcelas() {
         return parcelas;
     }
+
     public final void setParcelas(int parcelas) {
-        if(parcelas <= 0 || parcelas > 6)
-            throw new IllegalArgumentException();
+        if (parcelas < 1 || parcelas > PARCELAS_MAXIMAS)
+            throw new IllegalArgumentException("Parcelas devem estar entre 1 e " + PARCELAS_MAXIMAS + ".");
         this.parcelas = parcelas;
     }
 
     /** @return valor de cada parcela (total / parcelas). */
     public double calcularValorParcela(double subtotal, double frete) {
-        return calcularTotal(subtotal, frete)/ parcelas;
+        return arredondar(calcularTotal(subtotal, frete) / parcelas);
     }
 
-    @Override public double calcularTotal(double subtotal, double frete) { 
+    /**
+     * Sem juros até 3x. A partir da 4ª parcela, juros compostos de 2% ao mês sobre os
+     * meses que excedem a 3ª parcela: total * 1,02^(parcelas - 3).
+     * (Interpretação adotada pelo grupo: justificar no relatório.)
+     */
+    @Override public double calcularTotal(double subtotal, double frete) {
         double total = subtotal + frete;
-        if (parcelas > 3)
-            total *= Math.pow(1.02, parcelas - 3);
-        return total;
+        if (parcelas > PARCELAS_SEM_JUROS)
+            total *= Math.pow(1 + JUROS_MENSAL, parcelas - PARCELAS_SEM_JUROS);
+        return arredondar(total);
     }
-    @Override public boolean pagamentoImediato() { 
+    @Override public boolean pagamentoImediato() {
         return true;
     }
-    @Override public String getDescricao() { 
-        return "Cartão de crédito: " + getParcelas() + " - Parcelas;";
+    @Override public String getDescricao() {
+        return "Cartão de crédito (" + parcelas + "x)";
     }
     @Override public String getTipo() {
-        return "CARTÃO";
+        return "CARTAO";
     }
     @Override public String parametrosParaTexto() {
-        return String.format(";%d", parcelas);
+        return String.valueOf(parcelas);
     }
 }

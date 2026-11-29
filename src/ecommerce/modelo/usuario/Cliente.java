@@ -9,14 +9,27 @@ public class Cliente extends Usuario {
     public Cliente(String login, String senha, String nome, String email,
                    String cpf, String endereco) {
         super(login, senha, nome, email);
-        // TODO
+        setCpf(cpf);
+        setEndereco(endereco);
     }
 
-    public String getCpf() { throw new UnsupportedOperationException("TODO"); }
-    public void setCpf(String cpf) { throw new UnsupportedOperationException("TODO"); }
-    public String getEndereco() { throw new UnsupportedOperationException("TODO"); }
-    public void setEndereco(String endereco) { throw new UnsupportedOperationException("TODO"); }
+    public String getCpf() {
+        return cpf;
+    }
+    public final void setCpf(String cpf) {
+        this.cpf = validarTexto(cpf, "CPF");
+    }
+    public String getEndereco() {
+        return endereco;
+    }
+    public final void setEndereco(String endereco) {
+        this.endereco = validarTexto(endereco, "Endereço");
+    }
 
-    @Override public String getPerfil() { throw new UnsupportedOperationException("TODO"); }
-    @Override public String atributosEspecificosParaTexto() { throw new UnsupportedOperationException("TODO"); }
+    @Override public String getPerfil() {
+        return "CLIENTE";
+    }
+    @Override public String atributosEspecificosParaTexto() {
+        return cpf + SEPARADOR + endereco;
+    }
 }

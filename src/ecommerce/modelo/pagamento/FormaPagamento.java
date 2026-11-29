@@ -10,7 +10,7 @@ public abstract class FormaPagamento {
      * Aplica desconto/juros da forma de pagamento.
      * @param subtotal soma dos itens
      * @param frete    frete já calculado pelo pedido
-     * @return valor final a pagar
+     * @return valor final a pagar (arredondado a 2 casas)
      */
     public abstract double calcularTotal(double subtotal, double frete);
 
@@ -25,4 +25,9 @@ public abstract class FormaPagamento {
 
     /** @return parâmetros extras para o .txt (ex.: nº de parcelas); vazio se não houver. */
     public abstract String parametrosParaTexto();
+
+    /** Arredonda para 2 casas decimais. Único critério de arredondamento do sistema. */
+    public static double arredondar(double valor) {
+        return Math.round(valor * 100.0) / 100.0;
+    }
 }
