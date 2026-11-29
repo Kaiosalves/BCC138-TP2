@@ -7,6 +7,10 @@ public class Administrador extends Usuario {
         super(login, senha, nome, email);
     }
 
-    @Override public String getPerfil() { throw new UnsupportedOperationException("TODO"); }
-    @Override public String atributosEspecificosParaTexto() { throw new UnsupportedOperationException("TODO"); }
+    @Override public String getPerfil() {
+        return "ADMIN";
+    }
+    @Override public String atributosEspecificosParaTexto() {
+        return "";
+    }
 }
