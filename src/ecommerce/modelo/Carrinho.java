@@ -6,11 +6,15 @@ import java.util.List;
 
 import ecommerce.excecao.EstoqueInsuficienteException;
 import ecommerce.excecao.ProdutoNaoEncontradoException;
+import ecommerce.modelo.pagamento.FormaPagamento;
 import ecommerce.modelo.pedido.ItemPedido;
 import ecommerce.modelo.produto.Produto;
 
 /** Carrinho de compras de um cliente (COLEÇÃO de ItemPedido). */
 public class Carrinho {
+
+    private static final double FRETE_FIXO = 5.0;
+    private static final double SUBTOTAL_FRETE_GRATIS = 300.0;
 
     private final List<ItemPedido> itens;
 
@@ -78,7 +82,27 @@ public class Carrinho {
         for (ItemPedido it : itens) {
             valor += it.calcularSubtotal();
         }
-        return valor;
+        return FormaPagamento.arredondar(valor);
+    }
+
+    /**
+     * Calcula o frete estimado para os itens atuais do carrinho usando polimorfismo:
+     * R$ 5,00 fixos + R$ 2,00/kg para produtos físicos; grátis se subtotal >= R$ 300,00
+     * ou se houver apenas produtos digitais.
+     */
+    public double calcularFreteEstimado() {
+        if (itens.isEmpty() || calcularSubtotal() >= SUBTOTAL_FRETE_GRATIS) {
+            return 0.0;
+        }
+        boolean exigeEntrega = false;
+        double variavel = 0.0;
+        for (ItemPedido item : itens) {
+            if (item.getProduto().exigeEntrega()) {
+                exigeEntrega = true;
+                variavel += item.calcularFreteVariavel();
+            }
+        }
+        return exigeEntrega ? FormaPagamento.arredondar(FRETE_FIXO + variavel) : 0.0;
     }
 
     public boolean estaVazio() {

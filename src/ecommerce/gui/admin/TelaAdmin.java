@@ -82,6 +82,7 @@ public class TelaAdmin extends JFrame {
         add(abas, BorderLayout.CENTER);
 
         setMinimumSize(new Dimension(920, 600));
+        pack();
         setSize(1040, 680);
         setLocationRelativeTo(null);
     }

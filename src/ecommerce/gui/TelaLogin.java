@@ -165,6 +165,12 @@ public class TelaLogin extends JFrame {
         setVisible(false);
         telaDestino.addWindowListener(new WindowAdapter() {
             @Override
+            public void windowOpened(WindowEvent e) {
+                telaDestino.revalidate();
+                telaDestino.repaint();
+            }
+
+            @Override
             public void windowClosed(WindowEvent e) {
                 setVisible(true);
                 campoLogin.requestFocusInWindow();

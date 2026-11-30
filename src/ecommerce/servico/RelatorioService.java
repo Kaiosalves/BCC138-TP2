@@ -142,14 +142,22 @@ public class RelatorioService {
 
     /**
      * Gera um relatório gerencial completo em formato textual para exibição
-     * na interface
+     * na interface, usando o limite padrão de estoque baixo.
      */
     public String gerarRelatorioGeral() {
+        return gerarRelatorioGeral(LIMITE_ESTOQUE_BAIXO_PADRAO);
+    }
+
+    /**
+     * Gera um relatório gerencial completo em formato textual para exibição
+     * na interface, respeitando o limite de estoque baixo informado.
+     */
+    public String gerarRelatorioGeral(int limiteEstoqueBaixo) {
         // Reaproveita os cálculos que os outros métodos desta classe já fazem
         double faturamento = faturamentoTotal();
         Map<StatusPedido, Integer> porStatus = pedidosPorStatus();
         Map<String, Integer> vendidos = quantidadeVendidaPorProduto();
-        List<Produto> estoqueBaixo = produtosComEstoqueBaixo(LIMITE_ESTOQUE_BAIXO_PADRAO);
+        List<Produto> estoqueBaixo = produtosComEstoqueBaixo(limiteEstoqueBaixo);
 
         // Usa StringBuilder para ir juntando as linhas sem criar várias Strings em loop
         StringBuilder relatorio = new StringBuilder("=== RELATÓRIO GERAL DA LOJA ===\n\n");
@@ -182,7 +190,7 @@ public class RelatorioService {
 
         //Alerta de produtos físicos com estoque baixo
         relatorio.append("--- Estoque Baixo (menos de ")
-                .append(LIMITE_ESTOQUE_BAIXO_PADRAO).append(" un.) ---\n");
+                .append(limiteEstoqueBaixo).append(" un.) ---\n");
         if (estoqueBaixo.isEmpty()) {
             relatorio.append("Nenhum produto físico com estoque baixo.\n");
         } else {

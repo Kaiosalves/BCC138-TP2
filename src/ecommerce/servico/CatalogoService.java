@@ -2,8 +2,11 @@ package ecommerce.servico;
 
 import ecommerce.excecao.PersistenciaException;
 import ecommerce.excecao.ProdutoNaoEncontradoException;
+import ecommerce.modelo.pedido.ItemPedido;
+import ecommerce.modelo.pedido.Pedido;
 import ecommerce.modelo.produto.Produto;
 import ecommerce.modelo.produto.ProdutoDigital;
+import ecommerce.persistencia.RepositorioPedidos;
 import ecommerce.persistencia.RepositorioProdutos;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,16 +17,26 @@ import java.util.List;
  */
 public class CatalogoService {
     private final RepositorioProdutos repoProdutos;
+    private final RepositorioPedidos repoPedidos;
 
     /**
      * Cria o serviço de catálogo recebendo o repositório de produtos por injeção
      * de dependência.
      */
     public CatalogoService(RepositorioProdutos repoProdutos) {
+        this(repoProdutos, null);
+    }
+
+    /**
+     * Cria o serviço de catálogo com referência opcional ao repositório de pedidos
+     * para garantir integridade referencial ao remover produtos.
+     */
+    public CatalogoService(RepositorioProdutos repoProdutos, RepositorioPedidos repoPedidos) {
         if (repoProdutos == null) {
             throw new IllegalArgumentException("O repositório de produtos não pode ser nulo.");
         }
         this.repoProdutos = repoProdutos;
+        this.repoPedidos = repoPedidos;
     }
 
      //Cadastra um novo produto (físico ou digital) no catálogo e persiste a alteração.
@@ -51,7 +64,7 @@ public class CatalogoService {
             throw new ProdutoNaoEncontradoException(
                     "Produto com código \"" + codigo + "\" não encontrado para alteração.");
         }
-        repoProdutos.adicionar(produto);
+        repoProdutos.atualizar(produto);
         repoProdutos.salvar();
     }
 
@@ -61,8 +74,32 @@ public class CatalogoService {
         if (codigo == null || codigo.trim().isEmpty()) {
             throw new ProdutoNaoEncontradoException("Informe um código de produto válido para remoção.");
         }
-        repoProdutos.remover(codigo.trim());
+        String codigoNormalizado = codigo.trim();
+        if (!repoProdutos.existe(codigoNormalizado)) {
+            throw new ProdutoNaoEncontradoException("Produto não encontrado: " + codigoNormalizado);
+        }
+        if (estaVinculadoAPedido(codigoNormalizado)) {
+            throw new IllegalArgumentException(
+                    "Não é possível remover o produto \"" + codigoNormalizado
+                            + "\" pois ele está vinculado a um ou mais pedidos registrados.");
+        }
+        repoProdutos.remover(codigoNormalizado);
         repoProdutos.salvar();
+    }
+
+    /** Verifica se algum pedido registrado referencia o código informado. */
+    private boolean estaVinculadoAPedido(String codigo) {
+        if (repoPedidos == null) {
+            return false;
+        }
+        for (Pedido pedido : repoPedidos.listarTodos()) {
+            for (ItemPedido item : pedido.getItens()) {
+                if (item.getProduto() != null && codigo.equals(item.getProduto().getCodigo())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
 
@@ -160,6 +197,10 @@ public class CatalogoService {
      */
     private void validarTextosParaPersistencia(Produto produto) {
         verificarSemCaracteresProibidos(produto.getCodigo(), "Código");
+        if (produto.getCodigo().indexOf('|') >= 0 || produto.getCodigo().indexOf(':') >= 0) {
+            throw new IllegalArgumentException(
+                    "O campo Código não pode conter os caracteres '|' ou ':'.");
+        }
         verificarSemCaracteresProibidos(produto.getNome(), "Nome");
         verificarSemCaracteresProibidos(produto.getDescricao(), "Descrição");
         verificarSemCaracteresProibidos(produto.getCategoria(), "Categoria");

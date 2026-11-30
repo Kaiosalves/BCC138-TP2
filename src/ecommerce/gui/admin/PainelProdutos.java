@@ -296,7 +296,7 @@ public class PainelProdutos extends JPanel {
             ProdutoFisico fisico = (ProdutoFisico) produto;
             comboTipo.setSelectedItem(TIPO_FISICO);
             campoEstoque.setText(String.valueOf(fisico.getEstoque()));
-            campoPesoKg.setText(String.format("%.2f", fisico.getPesoKg()));
+            campoPesoKg.setText(String.format("%.3f", fisico.getPesoKg()));
             campoTamanhoMb.setText("");
             campoLinkDownload.setText("");
         } else if (produto instanceof ProdutoDigital) {

@@ -92,6 +92,15 @@ public class RepositorioProdutos {
         produtos.put(produto.getCodigo(), produto);
     }
 
+    /** Atualiza um produto já existente no repositório, preservando a ordem de inserção. */
+    public void atualizar(Produto produto) throws ProdutoNaoEncontradoException {
+        if (produto == null)
+            throw new IllegalArgumentException("Produto não pode ser nulo.");
+        if (!produtos.containsKey(produto.getCodigo()))
+            throw new ProdutoNaoEncontradoException("Produto não encontrado: " + produto.getCodigo());
+        produtos.put(produto.getCodigo(), produto);
+    }
+
     public Produto buscarPorCodigo(String codigo) throws ProdutoNaoEncontradoException {
         Produto produto = produtos.get(codigo);
         if (produto == null)

@@ -1,0 +1,10 @@
+FISICO;F001;Teclado Mecânico;Teclado mecânico com switches azuis e iluminação RGB;Informática;289.90;15;0.900
+FISICO;F002;Mouse Sem Fio;Mouse óptico sem fio de 1600 DPI;Informática;59.90;40;0.100
+FISICO;F003;Fone de Ouvido Bluetooth;Fone com cancelamento de ruído e 30 horas de bateria;Áudio;199.90;25;0.350
+FISICO;F004;Monitor 24 Polegadas;Monitor Full HD IPS de 75 Hz;Informática;749.00;8;3.200
+FISICO;F005;Livro Java: Como Programar;Livro de programação orientada a objetos em Java;Livros;129.90;12;1.200
+FISICO;F006;Mochila para Notebook;Mochila impermeável para notebooks de até 15,6 polegadas;Acessórios;119.90;30;0.800
+DIGITAL;D001;Curso de Java Completo;Curso em vídeo com 40 horas de aulas;Cursos;149.90;0;2048.00;https://loja.exemplo.com/download/curso-java
+DIGITAL;D002;E-book Estruturas de Dados;E-book com exercícios resolvidos;E-books;39.90;0;15.50;https://loja.exemplo.com/download/ebook-estruturas
+DIGITAL;D003;Pacote de Ícones;Mais de 500 ícones vetoriais em SVG;Design;24.90;0;80.00;https://loja.exemplo.com/download/icones
+DIGITAL;D004;Antivírus Licença Anual;Licença de um ano para um dispositivo;Software;89.90;0;350.00;https://loja.exemplo.com/download/antivirus

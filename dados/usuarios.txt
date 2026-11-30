@@ -1,0 +1,4 @@
+ADMIN;admin;admin123;Administrador da Loja;admin@loja.com;
+CLIENTE;maria;maria123;Maria Silva;maria@email.com;123.456.789-09;Rua das Flores, 120 - Ouro Preto/MG
+CLIENTE;joao;joao123;João Pereira;joao@email.com;987.654.321-00;Avenida Brasil, 450 - Belo Horizonte/MG
+CLIENTE;ana;ana123;Ana Costa;ana@email.com;111.222.333-44;Rua da Paz, 78 - Mariana/MG

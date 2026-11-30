@@ -9,7 +9,6 @@ import ecommerce.modelo.Carrinho;
 import ecommerce.modelo.pagamento.FormaPagamento;
 import ecommerce.modelo.pedido.ItemPedido;
 import ecommerce.modelo.pedido.Pedido;
-import ecommerce.modelo.produto.ProdutoFisico;
 import ecommerce.modelo.usuario.Cliente;
 import ecommerce.servico.PedidoService;
 import java.awt.BorderLayout;
@@ -176,7 +175,7 @@ public class PainelCarrinho extends JPanel {
             }
 
             double subtotal = carrinho.calcularSubtotal();
-            double frete = calcularFreteEstimado(subtotal);
+            double frete = carrinho.calcularFreteEstimado();
             atualizarResumoValores(subtotal, frete);
             btnFinalizar.setEnabled(!carrinho.estaVazio());
         } catch (RuntimeException e) {
@@ -199,29 +198,6 @@ public class PainelCarrinho extends JPanel {
             lblFrete.setText(GuiUtils.formatarMoeda(frete));
         }
         lblTotalEstimado.setText(GuiUtils.formatarMoeda(subtotal + frete));
-    }
-
-    /**
-     * Calcula o frete estimado segundo as regras de negócio:
-     * grátis se subtotal >= R$ 300,00 ou se houver apenas produtos digitais;
-     * caso contrário, R$ 5,00 fixos + R$ 2,00/kg dos produtos físicos.
-     */
-    private double calcularFreteEstimado(double subtotal) {
-        if (carrinho == null || carrinho.estaVazio() || subtotal >= 300.0) {
-            return 0.0;
-        }
-        boolean exigeEntrega = false;
-        double variavel = 0.0;
-        for (ItemPedido item : itensExibidos) {
-            if (item.getProduto().exigeEntrega()) {
-                exigeEntrega = true;
-                if (item.getProduto() instanceof ProdutoFisico) {
-                    ProdutoFisico pf = (ProdutoFisico) item.getProduto();
-                    variavel += pf.getPesoKg() * 2.0 * item.getQuantidade();
-                }
-            }
-        }
-        return exigeEntrega ? (5.0 + variavel) : 0.0;
     }
 
     private ItemPedido getItemSelecionado() {
@@ -285,7 +261,7 @@ public class PainelCarrinho extends JPanel {
         }
 
         double subtotal = carrinho.calcularSubtotal();
-        double frete = calcularFreteEstimado(subtotal);
+        double frete = carrinho.calcularFreteEstimado();
 
         Window janela = SwingUtilities.getWindowAncestor(this);
         Frame dono = (janela instanceof Frame) ? (Frame) janela : null;

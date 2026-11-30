@@ -76,10 +76,10 @@ public class TelaCliente extends JFrame {
 
         add(painelTopo, BorderLayout.NORTH);
 
-        // Abas do cliente
+        // Abas do cliente (cria painelMeusPedidos antes para inicializar modeloPedidos)
+        JPanel painelMeusPedidos = criarPainelMeusPedidos();
         painelCatalogo = new PainelCatalogo(catalogoService, carrinho, this::atualizarTituloAbaCarrinho);
         painelCarrinho = new PainelCarrinho(carrinho, cliente, pedidoService, this::aoAtualizarCarrinho);
-        JPanel painelMeusPedidos = criarPainelMeusPedidos();
 
         abas = new JTabbedPane();
         abas.addTab("Catálogo", painelCatalogo);
@@ -99,8 +99,10 @@ public class TelaCliente extends JFrame {
 
         add(abas, BorderLayout.CENTER);
         atualizarTituloAbaCarrinho();
+        atualizarMeusPedidos();
 
         setMinimumSize(new Dimension(920, 600));
+        pack();
         setSize(1020, 660);
         setLocationRelativeTo(null);
     }
@@ -167,9 +169,14 @@ public class TelaCliente extends JFrame {
     }
 
     private void atualizarMeusPedidos() {
+        if (modeloPedidos == null) {
+            return;
+        }
         modeloPedidos.setRowCount(0);
         meusPedidos.clear();
-        areaResumoPedido.setText("");
+        if (areaResumoPedido != null) {
+            areaResumoPedido.setText("");
+        }
 
         if (pedidoService == null || cliente == null) {
             return;

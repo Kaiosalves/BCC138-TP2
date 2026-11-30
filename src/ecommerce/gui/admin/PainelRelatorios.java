@@ -112,7 +112,8 @@ public class PainelRelatorios extends JPanel {
             double faturamento = relatorioService.faturamentoTotal();
             lblFaturamento.setText("Faturamento Total (não cancelados): " + GuiUtils.formatarMoeda(faturamento));
 
-            String texto = relatorioService.gerarRelatorioGeral();
+            int limite = (Integer) spinnerLimiteEstoque.getValue();
+            String texto = relatorioService.gerarRelatorioGeral(limite);
             areaRelatorioGeral.setText(texto != null ? texto : "");
             areaRelatorioGeral.setCaretPosition(0);
 
@@ -133,7 +134,6 @@ public class PainelRelatorios extends JPanel {
             }
 
             modeloEstoqueBaixo.setRowCount(0);
-            int limite = (Integer) spinnerLimiteEstoque.getValue();
             List<Produto> baixoEstoque = relatorioService.produtosComEstoqueBaixo(limite);
             if (baixoEstoque != null) {
                 for (Produto p : baixoEstoque) {
