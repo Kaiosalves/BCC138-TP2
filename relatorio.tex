@@ -1,0 +1,653 @@
+\documentclass[12pt,a4paper]{article}
+
+% ==============================================================================
+% Pacotes Fundamentais e Tipografia
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[brazilian]{babel}
+\usepackage[top=3cm,bottom=2cm,left=3cm,right=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.multipart, arrows.meta, fit, backgrounds}
+\usepackage{hyperref}
+
+% ==============================================================================
+% Configurações de Hiperlinks
+% ==============================================================================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!70!black,
+    citecolor=blue!70!black,
+    urlcolor=blue!70!black,
+    pdfauthor={Kaio Alves Simões, Luiz Henrique Silva Sampaio, Victor Kangussu Barreto, Vinícius Brandão},
+    pdftitle={Relatório do Trabalho Prático 2: Sistema de E-commerce em Java - BCC 138},
+    pdfsubject={Programação Orientada a Objetos - UFOP},
+    pdfkeywords={Java, Programação Orientada a Objetos, Swing, E-commerce, Herança, Polimorfismo, BCC 138, UFOP}
+}
+
+% ==============================================================================
+% Configurações de Cabeçalho e Rodapé
+% ==============================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\footnotesize \nouppercase{\leftmark}}
+\rfoot{\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ==============================================================================
+% Configurações de Listagens de Código (Java com suporte a acentos UTF-8)
+% ==============================================================================
+\lstset{
+    language=Java,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!80!black}\bfseries,
+    commentstyle=\color{green!50!black}\itshape,
+    stringstyle=\color{red!70!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    numbersep=8pt,
+    backgroundcolor=\color{gray!5},
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    frame=single,
+    rulecolor=\color{gray!40},
+    tabsize=4,
+    captionpos=b,
+    breaklines=true,
+    breakatwhitespace=false,
+    literate=
+        {á}{{\'a}}1 {à}{{\`a}}1 {ã}{{\~a}}1 {â}{{\^a}}1
+        {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1
+        {õ}{{\~o}}1 {ô}{{\^o}}1 {ú}{{\'u}}1 {ç}{{\c{c}}}1
+        {Á}{{\'A}}1 {À}{{\`A}}1 {Ã}{{\~A}}1 {Â}{{\^A}}1
+        {É}{{\'E}}1 {Ê}{{\^E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1
+        {Õ}{{\~O}}1 {Ô}{{\^O}}1 {Ú}{{\'U}}1 {Ç}{{\c{C}}}1
+        {ª}{{\textordfeminine}}1 {º}{{\textordmasculine}}1
+        {—}{{---}}1
+}
+\renewcommand{\lstlistingname}{Listagem}
+\emergencystretch=3em
+
+\begin{document}
+
+% ==============================================================================
+% CAPA (Capa Acadêmica ABNT / DECOM - UFOP)
+% ==============================================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+    \centering
+    {\large \textbf{UNIVERSIDADE FEDERAL DE OURO PRETO -- UFOP}}\\[0.2cm]
+    {\large \textbf{INSTITUTO DE CIÊNCIAS EXATAS E BIOLÓGICAS -- ICEB}}\\[0.2cm]
+    {\large \textbf{DEPARTAMENTO DE COMPUTAÇÃO -- DECOM}}\\[0.2cm]
+
+    \vfill
+
+    {\large \textbf{BCC 138 -- PROGRAMAÇÃO ORIENTADA A OBJETOS}}\\[0.6cm]
+
+    {\LARGE \textbf{RELATÓRIO DO TRABALHO PRÁTICO 2 (TP2):}}\\[0.3cm]
+    {\Large \textbf{SISTEMA DE E-COMMERCE EM JAVA}}\\[0.4cm]
+    {\large Modelagem Orientada a Objetos, Persistência em Arquivo Texto e Interface Gráfica com Java Swing}
+
+    \vfill
+
+    {\large \textbf{Autores:}}\\[0.25cm]
+    Kaio Alves Simões\\[0.15cm]
+    Luiz Henrique Silva Sampaio\\[0.15cm]
+    Victor Kangussu Barreto\\[0.15cm]
+    Vinícius Brandão\\[0.8cm]
+
+    {\large \textbf{Professor:}}\\[0.25cm]
+    Prof. Guillermo Cámara-Chávez
+
+    \vfill
+
+    {\large \textbf{Ouro Preto -- MG}}\\[0.2cm]
+    {\large \textbf{2026}}
+\end{titlepage}
+
+% ==============================================================================
+% SUMÁRIO
+% ==============================================================================
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ==============================================================================
+% 1. INTRODUÇÃO
+% ==============================================================================
+\section{Introdução}
+\label{sec:introducao}
+
+O comércio eletrônico constitui um dos domínios mais representativos da engenharia de software moderna. Por reunir entidades de naturezas distintas (produtos físicos e digitais), múltiplas formas de pagamento com políticas próprias de descontos e juros, controle de estoque, regras de frete e diferentes perfis de acesso, trata-se de um cenário particularmente adequado para consolidar os fundamentos do paradigma de \textbf{Programação Orientada a Objetos (POO)}.
+
+No âmbito da disciplina \textbf{Programação Orientada a Objetos (BCC 138)}, o presente Trabalho Prático 2 (TP2) teve como objetivo projetar e implementar uma \textbf{Loja Virtual simplificada} na linguagem \textbf{Java}, utilizando exclusivamente a biblioteca padrão da plataforma Java SE e a API gráfica \textbf{Java Swing}, sem dependências externas nem necessidade de sistema gerenciador de banco de dados.
+
+A aplicação desenvolvida contempla autenticação de usuários com separação estrita de permissões entre os perfis \textbf{Administrador} e \textbf{Cliente}, gerenciamento completo do catálogo de produtos (físicos e digitais), carrinho de compras com validação de disponibilidade, cálculo automático de frete, descontos e juros conforme a forma de pagamento escolhida (\textbf{Pix}, \textbf{Cartão de Crédito} ou \textbf{Boleto Bancário}), finalização e cancelamento de pedidos com estorno automático de estoque, geração de relatórios gerenciais e persistência integral dos dados em arquivos texto (\texttt{.txt}).
+
+Este relatório apresenta a descrição detalhada da arquitetura e das funcionalidades do sistema (Seção~\ref{sec:descricao}), o diagrama de classes UML modelado para o projeto (Seção~\ref{sec:diagrama}), o mapeamento completo de onde cada conceito obrigatório de Java foi aplicado no código-fonte (Seção~\ref{sec:conceitos}), as decisões de projeto, dificuldades encontradas e soluções adotadas durante o desenvolvimento (Seção~\ref{sec:dificuldades}) e, por fim, as considerações conclusivas (Seção~\ref{sec:conclusao}).
+
+% ==============================================================================
+% 2. DESCRIÇÃO DO SISTEMA
+% ==============================================================================
+\section{Descrição do Sistema}
+\label{sec:descricao}
+
+\subsection{Ambiente de Desenvolvimento e Organização em Pacotes}
+O sistema foi desenvolvido em \textbf{Java (OpenJDK 21)}, mantendo compatibilidade com JDK 17 ou superior e utilizando exclusivamente recursos nativos da plataforma (\texttt{java.nio.file}, \texttt{java.time}, \texttt{java.util} e \texttt{javax.swing}). Para promover alta coesão, baixo acoplamento e facilidade de manutenção, o código-fonte foi estruturado sob o pacote raiz \texttt{ecommerce} seguindo uma arquitetura em camadas, conforme sintetizado na Tabela~\ref{tab:pacotes}.
+
+\begin{table}[H]
+\centering
+\caption{Organização modular do código-fonte em pacotes.}
+\label{tab:pacotes}
+\begin{tabular}{p{0.34\textwidth} p{0.60\textwidth}}
+\toprule
+\textbf{Pacote} & \textbf{Responsabilidade e Principais Classes} \\
+\midrule
+\texttt{ecommerce} & Ponto de entrada (\texttt{Main}), responsável por inicializar repositórios, carregar dados iniciais, injetar serviços e abrir a tela de login na \textit{Event Dispatch Thread} (EDT). \\
+\texttt{ecommerce.modelo} & Entidades centrais do domínio: \texttt{Carrinho} e subpacotes especializados \texttt{produto}, \texttt{pagamento}, \texttt{pedido} e \texttt{usuario}. \\
+\texttt{ecommerce.excecao} & Exceções verificadas (\textit{checked}) específicas do domínio: \texttt{CredenciaisInvalidasException}, \texttt{EstoqueInsuficienteException}, \texttt{PedidoInvalidoException}, \texttt{PersistenciaException} e \texttt{ProdutoNaoEncontradoException}. \\
+\texttt{ecommerce.persistencia} & Repositórios em memória sincronizados com arquivos \texttt{.txt} (\texttt{RepositorioUsuarios}, \texttt{RepositorioProdutos}, \texttt{RepositorioPedidos}) e carga automática (\texttt{DadosIniciais}). \\
+\texttt{ecommerce.servico} & Camada de regras de negócio e orquestração: \texttt{AutenticacaoService}, \texttt{CatalogoService}, \texttt{PedidoService} e \texttt{RelatorioService}. \\
+\texttt{ecommerce.gui} & Interface gráfica em Java Swing: \texttt{TelaLogin}, \texttt{TelaCadastroCliente}, \texttt{GuiUtils} e subpacotes \texttt{admin} (\texttt{TelaAdmin}, \texttt{PainelProdutos}, \texttt{PainelPedidos}, \texttt{PainelRelatorios}) e \texttt{cliente} (\texttt{TelaCliente}, \texttt{PainelCatalogo}, \texttt{PainelCarrinho}, \texttt{DialogoPagamento}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tipos de Produtos e Regras de Frete}
+O catálogo contempla dois tipos concretos de produtos, ambos derivados da classe abstrata \texttt{Produto}, compartilhando os atributos \texttt{codigo}, \texttt{nome}, \texttt{descricao}, \texttt{categoria}, \texttt{preco} e \texttt{estoque}:
+\begin{itemize}
+    \item \textbf{Produto Físico (\texttt{ProdutoFisico}):} adiciona o atributo \texttt{pesoKg} (peso unitário em quilogramas) e possui \textbf{estoque limitado}. Exige entrega física; o frete é composto por uma taxa fixa de R\$~5,00 por pedido (quando há ao menos um item físico) acrescida da parcela variável de R\$~2,00 por quilograma ($\text{quantidade} \times \text{pesoKg} \times 2{,}00$). Caso o subtotal dos itens do pedido seja igual ou superior a \textbf{R\$~300,00}, concede-se \textbf{frete grátis} (R\$~0,00);
+    \item \textbf{Produto Digital (\texttt{ProdutoDigital}):} adiciona os atributos \texttt{tamanhoMb} (tamanho do arquivo em megabytes) e \texttt{linkDownload} (endereço para obtenção do item). Possui \textbf{estoque ilimitado} e não exige entrega, resultando em cobrança de frete igual a R\$~0,00.
+\end{itemize}
+
+\subsection{Formas de Pagamento}
+As regras financeiras de fechamento de pedido foram encapsuladas na hierarquia abstrata \texttt{FormaPagamento}, contemplando três modalidades:
+\begin{itemize}
+    \item \textbf{Pix (\texttt{Pix}):} aplica desconto de 5\% sobre a soma de subtotal e frete, ou seja, $(\text{subtotal} + \text{frete}) \times 0{,}95$, com confirmação imediata (status inicial \texttt{PAGO});
+    \item \textbf{Cartão de Crédito (\texttt{CartaoCredito}):} permite parcelamento de 1 a 6 vezes, sem juros até a 3ª parcela. A partir da 4ª parcela, aplica-se taxa de juros compostos de 2\% ao mês sobre os meses excedentes à faixa sem juros:
+    \begin{equation}
+        \text{Total} = (\text{subtotal} + \text{frete}) \times (1 + 0{,}02)^{(\text{parcelas} - 3)}, \quad \text{para } \text{parcelas} \in \{4, 5, 6\}.
+    \end{equation}
+    O pagamento é confirmado imediatamente (status inicial \texttt{PAGO}), e o método \texttt{calcularValorParcela()} informa o valor de cada prestação;
+    \item \textbf{Boleto Bancário (\texttt{BoletoBancario}):} sem desconto e sem juros ($\text{subtotal} + \text{frete}$). Por não possuir liquidação instantânea, o pedido inicia com status \texttt{AGUARDANDO\_PAGAMENTO} até que o administrador registre a confirmação no sistema.
+\end{itemize}
+
+Todos os cálculos monetários utilizam um critério único de arredondamento para duas casas decimais centralizado em \texttt{FormaPagamento.arredondar(double)}.
+
+\subsection{Perfis de Usuário e Funcionalidades}
+O sistema exige autenticação via \texttt{TelaLogin} e distingue dois perfis herdados de \texttt{Usuario}:
+
+\paragraph{Administrador (\texttt{Administrador}):}
+Possui conta pré-cadastrada (\texttt{admin} / \texttt{admin123}) e acessa a \texttt{TelaAdmin}, organizada em três abas:
+\begin{enumerate}
+    \item \textbf{Produtos (\texttt{PainelProdutos}):} cadastro, consulta, alteração e remoção de produtos físicos e digitais, com formulários dinâmicos que alternam entre peso/estoque e tamanho/link conforme o tipo selecionado;
+    \item \textbf{Pedidos (\texttt{PainelPedidos}):} visualização de todos os pedidos da loja, confirmação de pagamento de boletos (\texttt{AGUARDANDO\_PAGAMENTO} $\rightarrow$ \texttt{PAGO}), atualização de situação (\texttt{ENVIADO}, \texttt{ENTREGUE}) e cancelamento de pedidos elegíveis;
+    \item \textbf{Relatórios (\texttt{PainelRelatorios}):} geração de relatório gerencial consolidado exibindo faturamento total (excluindo pedidos cancelados), contagem de pedidos por status, quantidade total vendida por produto e alerta de produtos físicos com estoque baixo (limite configurável, padrão inferior a 5 unidades).
+\end{enumerate}
+
+\paragraph{Cliente (\texttt{Cliente}):}
+Pode realizar auto-cadastro pela \texttt{TelaCadastroCliente} (informando login, senha, nome, e-mail, CPF e endereço) ou autenticar-se com uma das contas pré-cadastradas (\texttt{maria}, \texttt{joao} ou \texttt{ana}). Ao entrar na \texttt{TelaCliente}, dispõe de três abas:
+\begin{enumerate}
+    \item \textbf{Catálogo (\texttt{PainelCatalogo}):} listagem dos produtos disponíveis, filtros de pesquisa por nome e categoria, painel de detalhes específicos (peso ou tamanho/link) e inclusão de itens no carrinho;
+    \item \textbf{Carrinho (\texttt{PainelCarrinho}):} visualização dos itens selecionados, alteração de quantidades com validação de estoque, remoção de itens, exibição dinâmica de subtotal e frete estimado, abertura do \texttt{DialogoPagamento} e finalização do pedido com apresentação de resumo completo e baixa imediata no estoque;
+    \item \textbf{Meus Pedidos (em \texttt{TelaCliente}):} histórico dos pedidos do cliente autenticado, visualização do resumo detalhado de cada compra e opção de cancelamento para pedidos nos status \texttt{AGUARDANDO\_PAGAMENTO} ou \texttt{PAGO}, devolvendo automaticamente ao estoque os itens físicos adquiridos.
+\end{enumerate}
+
+\subsection{Persistência em Arquivo Texto e Dados Iniciais}
+Os dados são armazenados em três arquivos texto codificados em UTF-8 no diretório \texttt{dados/}, utilizando ponto e vírgula (\texttt{;}) como delimitador de colunas e \texttt{Locale.US} (ponto decimal) para números reais:
+\begin{itemize}
+    \item \texttt{dados/usuarios.txt}: armazena perfil, login, senha, nome, e-mail e atributos específicos (CPF e endereço para clientes);
+    \item \texttt{dados/produtos.txt}: armazena tipo (\texttt{FISICO} ou \texttt{DIGITAL}), atributos comuns e campos específicos (peso ou tamanho e link);
+    \item \texttt{dados/pedidos.txt}: armazena ID, login do cliente, tipo e parâmetros da forma de pagamento, status, data ISO-8601 e lista de itens no formato \texttt{codigo:\allowbreak quantidade:\allowbreak precoUnitario} separados por \texttt{|}.
+\end{itemize}
+
+Na primeira execução, caso os três arquivos ainda não existam, a classe \texttt{DadosIniciais} popula e persiste automaticamente 1 administrador, 3 clientes, 10 produtos (6 físicos e 4 digitais) e 6 pedidos em diferentes situações (\texttt{AGUARDANDO\_PAGAMENTO}, \texttt{PAGO}, \texttt{ENVIADO}, \texttt{ENTREGUE} e \texttt{CANCELADO}), permitindo testar todas as funcionalidades imediatamente sem cadastro prévio.
+
+% ==============================================================================
+% 3. DIAGRAMA DE CLASSES
+% ==============================================================================
+\section{Diagrama de Classes e Arquitetura}
+\label{sec:diagrama}
+
+A Figura~\ref{fig:diagrama_modelo} ilustra o diagrama de classes UML da camada de modelo (\texttt{ecommerce.modelo}), destacando as três hierarquias de herança com classes abstratas (\texttt{Usuario}, \texttt{Produto} e \texttt{FormaPagamento}), a enumeração \texttt{StatusPedido} e as associações/composições envolvendo \texttt{Pedido}, \texttt{ItemPedido} e \texttt{Carrinho}.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.85cm and 0.9cm,
+    umlclass/.style={
+        rectangle split,
+        rectangle split parts=3,
+        draw=blue!45!black,
+        thick,
+        fill=blue!3,
+        rounded corners=2pt,
+        font=\sffamily\scriptsize,
+        align=left,
+        text width=4.3cm,
+        rectangle split part align={center, left, left}
+    },
+    umlabstract/.style={
+        umlclass,
+        fill=orange!6,
+        draw=orange!60!black
+    },
+    umlenum/.style={
+        rectangle split,
+        rectangle split parts=3,
+        draw=teal!60!black,
+        thick,
+        fill=teal!5,
+        rounded corners=2pt,
+        font=\sffamily\scriptsize,
+        align=left,
+        text width=3.9cm,
+        rectangle split part align={center, left, left}
+    },
+    inherit/.style={-{Triangle[open, length=6pt, width=5pt]}, thick, draw=black!80},
+    assoc/.style={-{Stealth[length=5pt]}, thick, draw=black!75},
+    comp/.style={{Diamond[length=7pt, width=5pt]}-, thick, draw=black!75}
+]
+
+% ==================== HIERARQUIA USUARIO ====================
+\node[umlabstract] (Usuario) {
+    \textit{\textbf{Usuario}} \texttt{<<abstract>>}
+    \nodepart{two}
+    - login : String\\
+    - senha : String\\
+    - nome : String\\
+    - email : String
+    \nodepart{three}
+    + \textit{getPerfil()} : String\\
+    + \textit{atributosEspecificosParaTexto()} : String\\
+    + verificarSenha(String) : boolean\\
+    + paraLinhaTexto() : String
+};
+
+\node[umlclass, below=0.9cm of Usuario, xshift=-2.25cm, text width=3.7cm] (Admin) {
+    \textbf{Administrador}
+    \nodepart{two}
+    \textit{(sem atributos extras)}
+    \nodepart{three}
+    + getPerfil() : String\\
+    + atributosEspecificosParaTexto()
+};
+
+\node[umlclass, below=0.9cm of Usuario, xshift=2.25cm, text width=3.9cm] (Cliente) {
+    \textbf{Cliente}
+    \nodepart{two}
+    - cpf : String\\
+    - endereco : String
+    \nodepart{three}
+    + getCpf() / getEndereco()\\
+    + getPerfil() : String\\
+    + atributosEspecificosParaTexto()
+};
+
+\draw[inherit] (Admin.north) -- ++(0,0.4) -| (Usuario.south);
+\draw[inherit] (Cliente.north) -- ++(0,0.4) -| (Usuario.south);
+
+% ==================== HIERARQUIA PRODUTO ====================
+\node[umlabstract, right=5.6cm of Usuario, text width=4.8cm] (Produto) {
+    \textit{\textbf{Produto}} \texttt{<<abstract>>}
+    \nodepart{two}
+    - codigo, nome, descricao : String\\
+    - categoria : String\\
+    - preco : double\\
+    - estoque : int
+    \nodepart{three}
+    + \textit{temEstoqueLimitado()} : boolean\\
+    + \textit{estaDisponivel(int)} : boolean\\
+    + \textit{calcularFreteVariavel(int)} : double\\
+    + \textit{exigeEntrega()} : boolean\\
+    + baixarEstoque(int) / devolverEstoque(int)
+};
+
+\node[umlclass, below=0.9cm of Produto, xshift=-2.45cm, text width=4.0cm] (ProdFisico) {
+    \textbf{ProdutoFisico}
+    \nodepart{two}
+    - pesoKg : double
+    \nodepart{three}
+    + estaDisponivel(int) : boolean\\
+    + calcularFreteVariavel(int) : double\\
+    + exigeEntrega() : boolean
+};
+
+\node[umlclass, below=0.9cm of Produto, xshift=2.45cm, text width=4.1cm] (ProdDigital) {
+    \textbf{ProdutoDigital}
+    \nodepart{two}
+    - tamanhoMb : double\\
+    - linkDownload : String
+    \nodepart{three}
+    + estaDisponivel(int) : boolean\\
+    + calcularFreteVariavel(int) : double\\
+    + baixarEstoque(int) / devolverEstoque(int)
+};
+
+\draw[inherit] (ProdFisico.north) -- ++(0,0.4) -| (Produto.south);
+\draw[inherit] (ProdDigital.north) -- ++(0,0.4) -| (Produto.south);
+
+% ==================== PEDIDO, ITEMPEDIDO, CARRINHO, STATUS ====================
+\node[umlclass, below=1.5cm of Cliente, text width=4.5cm] (Pedido) {
+    \textbf{Pedido}
+    \nodepart{two}
+    - id : int\\
+    - cliente : Cliente\\
+    - itens : List<ItemPedido>\\
+    - formaPagamento : FormaPagamento\\
+    - status : StatusPedido\\
+    - dataCriacao : LocalDateTime
+    \nodepart{three}
+    + calcularSubtotal() : double\\
+    + calcularFrete() : double\\
+    + calcularTotal() : double\\
+    + cancelar() : void\\
+    + gerarResumo() : String
+};
+
+\node[umlclass, right=1.2cm of Pedido, text width=4.1cm] (ItemPedido) {
+    \textbf{ItemPedido}
+    \nodepart{two}
+    - produto : Produto\\
+    - quantidade : int\\
+    - precoUnitario : double
+    \nodepart{three}
+    + calcularSubtotal() : double\\
+    + calcularFreteVariavel() : double
+};
+
+\node[umlclass, right=1.1cm of ItemPedido, text width=4.2cm] (Carrinho) {
+    \textbf{Carrinho}
+    \nodepart{two}
+    - itens : List<ItemPedido>
+    \nodepart{three}
+    + adicionar(Produto, int) : void\\
+    + remover(String) : void\\
+    + alterarQuantidade(String, int)\\
+    + calcularSubtotal() : double\\
+    + calcularFreteEstimado() : double
+};
+
+\node[umlenum, left=1.0cm of Pedido] (StatusPedido) {
+    \textbf{StatusPedido} \texttt{<<enum>>}
+    \nodepart{two}
+    AGUARDANDO\_PAGAMENTO\\
+    PAGO\\
+    ENVIADO\\
+    ENTREGUE\\
+    CANCELADO
+    \nodepart{three}
+    + permiteCancelamento() : boolean
+};
+
+% ==================== HIERARQUIA FORMA PAGAMENTO ====================
+\node[umlabstract, below=1.4cm of Pedido, text width=4.9cm] (FormaPagamento) {
+    \textit{\textbf{FormaPagamento}} \texttt{<<abstract>>}
+    \nodepart{two}
+    \textit{(sem atributos de instância)}
+    \nodepart{three}
+    + \textit{calcularTotal(double, double)} : double\\
+    + \textit{pagamentoImediato()} : boolean\\
+    + \textit{getDescricao()} / \textit{getTipo()} : String\\
+    + \underline{arredondar(double)} : double
+};
+
+\node[umlclass, below=0.9cm of FormaPagamento, text width=4.2cm] (Cartao) {
+    \textbf{CartaoCredito}
+    \nodepart{two}
+    - parcelas : int
+    \nodepart{three}
+    + calcularTotal(...) : double\\
+    + calcularValorParcela(...) : double\\
+    + pagamentoImediato() : true
+};
+
+\node[umlclass, left=0.5cm of Cartao, text width=3.5cm] (Pix) {
+    \textbf{Pix}
+    \nodepart{two}
+    - DESCONTO = 0.05
+    \nodepart{three}
+    + calcularTotal(...) : double\\
+    + pagamentoImediato() : true
+};
+
+\node[umlclass, right=0.5cm of Cartao, text width=3.7cm] (Boleto) {
+    \textbf{BoletoBancario}
+    \nodepart{two}
+    \textit{(sem juros/desconto)}
+    \nodepart{three}
+    + calcularTotal(...) : double\\
+    + pagamentoImediato() : false
+};
+
+\draw[inherit] (Pix.north) -- ++(0,0.4) -| (FormaPagamento.south);
+\draw[inherit] (Cartao.north) -- (FormaPagamento.south);
+\draw[inherit] (Boleto.north) -- ++(0,0.4) -| (FormaPagamento.south);
+
+% ==================== ASSOCIAÇÕES E COMPOSIÇÕES ====================
+\draw[assoc] (Pedido.north) -- node[right, font=\sffamily\tiny]{1} (Cliente.south);
+\draw[assoc] (Pedido.west) -- node[above, font=\sffamily\tiny]{1} (StatusPedido.east);
+\draw[assoc] (Pedido.south) -- node[right, font=\sffamily\tiny]{1} (FormaPagamento.north);
+\draw[comp] (Pedido.east) -- node[above, font=\sffamily\tiny]{1..*} (ItemPedido.west);
+\draw[comp] (Carrinho.west) -- node[above, font=\sffamily\tiny]{0..*} (ItemPedido.east);
+\draw[assoc] (ItemPedido.north) -- ++(0,0.5) -| ([xshift=0.18cm]Produto.south) node[pos=0.96, right, font=\sffamily\tiny]{1};
+
+\end{tikzpicture}%
+}
+\caption{Diagrama de classes UML da camada de modelo (\texttt{ecommerce.modelo}).}
+\label{fig:diagrama_modelo}
+\end{figure}
+
+Complementarmente, a Figura~\ref{fig:arquitetura_camadas} evidencia o fluxo de dependências entre as camadas do sistema, ilustrando como a interface gráfica (\texttt{gui}) interage exclusivamente com os serviços (\texttt{servico}), que por sua vez orquestram o modelo de domínio (\texttt{modelo}), lançam exceções específicas (\texttt{excecao}) e delegam a leitura/gravação em disco à camada de persistência (\texttt{persistencia}).
+
+\begin{figure}[H]
+\centering
+\resizebox{0.95\textwidth}{!}{%
+\begin{tikzpicture}[
+    layer/.style={
+        rectangle,
+        rounded corners=3pt,
+        draw=blue!55!black,
+        thick,
+        fill=blue!5,
+        minimum width=3.5cm,
+        minimum height=1.35cm,
+        align=center,
+        font=\sffamily\footnotesize
+    },
+    dep/.style={-{Stealth[length=6pt]}, thick, draw=black!75}
+]
+
+\node[layer, fill=blue!8] (gui) {\textbf{Camada GUI (\texttt{gui})}\\TelaLogin, TelaAdmin,\\TelaCliente, Painéis};
+\node[layer, right=1.1cm of gui, fill=teal!7] (serv) {\textbf{Serviços (\texttt{servico})}\\Autenticacao, Catalogo,\\Pedido, Relatorio};
+\node[layer, right=1.1cm of serv, fill=orange!8] (pers) {\textbf{Persistência (\texttt{persistencia})}\\RepositorioUsuarios, Produtos,\\Pedidos, DadosIniciais};
+\node[layer, below=1.0cm of serv, minimum width=7.5cm, fill=gray!8] (mod) {\textbf{Modelo (\texttt{modelo}) \& Exceções (\texttt{excecao})}\\Usuario, Produto, FormaPagamento, Pedido, ItemPedido, Carrinho, StatusPedido};
+
+\draw[dep] (gui) -- (serv);
+\draw[dep] (serv) -- (pers);
+\draw[dep] (gui.south) |- (mod.west);
+\draw[dep] (serv.south) -- (mod.north);
+\draw[dep] (pers.south) |- (mod.east);
+
+\end{tikzpicture}%
+}
+\caption{Arquitetura em camadas e dependências entre os pacotes da aplicação.}
+\label{fig:arquitetura_camadas}
+\end{figure}
+
+% ==============================================================================
+% 4. APLICAÇÃO DOS CONCEITOS OBRIGATÓRIOS DE JAVA
+% ==============================================================================
+\section{Aplicação dos Conceitos Obrigatórios de Java}
+\label{sec:conceitos}
+
+Todos os oito conceitos obrigatórios previstos na especificação do trabalho foram empregados de forma coesa e integrada às regras de negócio. A Tabela~\ref{tab:mapa_conceitos} apresenta um mapa consolidado de localização no código-fonte, detalhado nas subseções seguintes.
+
+\begin{table}[H]
+\centering
+\caption{Mapeamento dos conceitos obrigatórios de Java no código-fonte.}
+\label{tab:mapa_conceitos}
+\begin{tabular}{p{0.24\textwidth} p{0.70\textwidth}}
+\toprule
+\textbf{Conceito} & \textbf{Principais Ocorrências no Projeto} \\
+\midrule
+Herança & \texttt{ProdutoFisico}/\texttt{ProdutoDigital} $\rightarrow$ \texttt{Produto}; \texttt{Pix}/\texttt{CartaoCredito}/\texttt{BoletoBancario} $\rightarrow$ \texttt{FormaPagamento}; \texttt{Administrador}/\texttt{Cliente} $\rightarrow$ \texttt{Usuario}; telas Swing herdando de \texttt{JFrame}, \texttt{JDialog} e \texttt{JPanel}; exceções herdando de \texttt{Exception}. \\
+Classes Abstratas & \texttt{Produto}, \texttt{FormaPagamento} e \texttt{Usuario}. \\
+Polimorfismo & Chamadas dinâmicas em \texttt{Pedido}, \texttt{ItemPedido}, \texttt{Carrinho}, \texttt{CatalogoService}, \texttt{PedidoService}, \texttt{DialogoPagamento} e \texttt{RepositorioProdutos}. \\
+Coleções & \texttt{List}/\texttt{ArrayList}, \texttt{Map}/\texttt{LinkedHashMap}, \texttt{TreeMap}, \texttt{HashMap} e \texttt{EnumMap}. \\
+Encapsulamento & Atributos \texttt{private}, validação via \textit{setters} \texttt{final}, \texttt{Collections.unmodifiableList} e cópias defensivas. \\
+Downcasting & \texttt{TelaLogin}, \texttt{PainelProdutos}, \texttt{PainelCatalogo}, \texttt{DialogoPagamento}, \texttt{CatalogoService}, \texttt{RelatorioService}, \texttt{RepositorioPedidos} e \texttt{DadosIniciais}. \\
+Exceções & Cinco exceções verificadas próprias em \texttt{ecommerce.excecao}, além de \texttt{IllegalArgumentException} e tratamento na GUI via \texttt{JOptionPane}. \\
+Interface Swing & 11 classes em \texttt{ecommerce.gui} usando \texttt{JFrame}, \texttt{JDialog}, \texttt{JTabbedPane}, \texttt{JTable}, \texttt{JSplitPane}, \texttt{GridBagLayout}, \texttt{BorderLayout} e eventos. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Herança e Classes Abstratas}
+O projeto define três classes abstratas centrais no pacote \texttt{ecommerce.modelo}, impedindo a instanciação de conceitos genéricos e impondo contratos claros às subclasses concretas:
+\begin{enumerate}
+    \item \texttt{Produto} (\texttt{ecommerce.modelo.produto}): concentra os atributos e validações comuns a qualquer item vendável, bem como a serialização base (\texttt{paraLinhaTexto()}), declarando métodos abstratos como \texttt{estaDisponivel(int)}, \texttt{calcularFreteVariavel(int)}, \texttt{exigeEntrega()}, \texttt{temEstoqueLimitado()} e \texttt{atributosEspecificosParaTexto()}. É estendida por \texttt{ProdutoFisico} e \texttt{ProdutoDigital};
+    \item \texttt{FormaPagamento} (\texttt{ecommerce.modelo.pagamento}): define o contrato abstrato de cálculo financeiro (\texttt{calcularTotal(double, double)}), liquidação (\texttt{pagamentoImediato()}) e serialização (\texttt{getTipo()}, \texttt{parametrosParaTexto()}). É estendida por \texttt{Pix}, \texttt{CartaoCredito} e \texttt{BoletoBancario};
+    \item \texttt{Usuario} (\texttt{ecommerce.modelo.usuario}): agrupa credenciais e dados de identificação comuns (\texttt{login}, \texttt{senha}, \texttt{nome}, \texttt{email}) e o método \texttt{verificarSenha(String)}, delegando \texttt{getPerfil()} e \texttt{atributosEspecificosParaTexto()} às subclasses \texttt{Administrador} e \texttt{Cliente}.
+\end{enumerate}
+
+Além do modelo, a herança é amplamente utilizada nas cinco exceções personalizadas (que estendem \texttt{java.lang.Exception}) e nos componentes de interface gráfica (que estendem \texttt{JFrame}, \texttt{JDialog} e \texttt{JPanel}).
+
+\subsection{Polimorfismo}
+O polimorfismo por sobrescrita (\textit{override}) permite que as regras de negócio operem sobre abstrações sem acoplamento às implementações concretas:
+\begin{itemize}
+    \item \textbf{Cálculo de pagamento:} em \texttt{Pedido.\allowbreak calcularTotal()} e \texttt{DialogoPagamento.\allowbreak atualizarTotalExibido()}, invoca-se \texttt{formaPagamento.\allowbreak calcularTotal(subtotal, frete)} sem condicional por tipo; em tempo de execução, o despacho dinâmico aplica desconto de 5\% (\texttt{Pix}), juros compostos a partir da 4ª parcela (\texttt{CartaoCredito}) ou valor integral (\texttt{BoletoBancario});
+    \item \textbf{Frete e estoque:} \texttt{Carrinho} e \texttt{Pedido} consultam \texttt{produto.exigeEntrega()} e \texttt{produto.\allowbreak calcularFreteVariavel(qtd)}; \texttt{PedidoService} invoca \texttt{produto.\allowbreak estaDisponivel(qtd)}, \texttt{produto.\allowbreak baixarEstoque(qtd)} e \texttt{produto.\allowbreak devolverEstoque(qtd)} de forma uniforme, enquanto \texttt{ProdutoDigital} sobrescreve as operações de estoque como no-op (estoque ilimitado);
+    \item \textbf{Persistência:} \texttt{RepositorioProdutos.salvar()} e \texttt{RepositorioUsuarios.salvar()} percorrem coleções polimórficas de \texttt{Produto} e \texttt{Usuario} invocando \texttt{paraLinhaTexto()}, que por sua vez chama o método abstrato \texttt{atributosEspecificosParaTexto()} de cada subclasse (padrão \textit{Template Method}).
+\end{itemize}
+
+\noindent\begin{minipage}{\textwidth}
+\begin{lstlisting}[caption={Polimorfismo no cálculo de frete e total em \texttt{Pedido.java}.}, label={lst:polimorfismo}]
+public double calcularFrete() {
+    boolean temEntrega = false;
+    double variavel = 0;
+    for (ItemPedido item : itens) {
+        if (item.getProduto().exigeEntrega()) {
+            temEntrega = true;
+            variavel += item.calcularFreteVariavel();
+        }
+    }
+    if (!temEntrega || calcularSubtotal() >= SUBTOTAL_FRETE_GRATIS)
+        return 0;
+    return FormaPagamento.arredondar(FRETE_FIXO + variavel);
+}
+
+public double calcularTotal() {
+    return formaPagamento.calcularTotal(calcularSubtotal(), calcularFrete());
+}
+\end{lstlisting}
+\end{minipage}
+
+\subsection{Coleções (Contêineres)}
+As estruturas do \textit{Java Collections Framework} foram escolhidas conforme a semântica e o padrão de acesso exigidos por cada módulo:
+\begin{itemize}
+    \item \texttt{List<ItemPedido>} / \texttt{ArrayList}: utilizada em \texttt{Carrinho} e \texttt{Pedido} para manter a ordem dos itens adicionados;
+    \item \texttt{Map<String, Usuario>} e \texttt{Map<String, Produto>} instanciados como \texttt{LinkedHashMap}: utilizados em \texttt{RepositorioUsuarios} e \texttt{RepositorioProdutos} para garantir busca em tempo médio $O(1)$ por chave primária (\texttt{login} ou \texttt{codigo}) preservando a ordem de inserção na listagem e na gravação em disco;
+    \item \texttt{Map<Integer, Pedido>} instanciado como \texttt{TreeMap}: adotado em \texttt{RepositorioPedidos} para manter os pedidos automaticamente ordenados por identificador numérico;
+    \item \texttt{EnumMap<StatusPedido, Integer>} e \texttt{TreeMap<String, Integer>}: empregados em \texttt{RelatorioService} para contabilização eficiente de pedidos por status e de unidades vendidas ordenadas por código de produto;
+    \item \texttt{HashMap<String, Produto>} e \texttt{HashMap<String, Integer>}: usados em \texttt{PedidoService.\allowbreak finalizarPedido()} para consolidar quantidades por código antes de efetuar a baixa de estoque.
+\end{itemize}
+
+\subsection{Encapsulamento}
+Todos os atributos de instância das classes de modelo, repositórios, serviços e interface gráfica são declarados como \texttt{private}. A integridade do estado interno é protegida por três mecanismos complementares:
+\begin{itemize}
+    \item \textbf{Validação nos \textit{setters} \texttt{final}:} construtores delegam a atribuição a métodos modificadores que rejeitam valores inválidos (como preço $\le 0$, estoque negativo, parcelas fora de $1..6$ ou textos contendo o delimitador \texttt{;}). O modificador \texttt{final} impede que subclasses burlem essas validações ao sobrescrever os \textit{setters};
+    \item \textbf{Imutabilidade de identificadores:} em \texttt{Produto}, o método \texttt{setCodigo(String)} é \texttt{private}, impedindo alteração da chave do produto após sua criação;
+    \item \textbf{Cópias defensivas e visões imutáveis:} \texttt{Carrinho.getItens()} e \texttt{Pedido.getItens()} retornam \texttt{Collections.unmodifiableList(...)}, enquanto os repositórios (\texttt{listarTodos()}) retornam novas instâncias de \texttt{ArrayList}, evitando mutação externa das coleções internas.
+\end{itemize}
+
+\subsection{Downcasting}
+O \textit{downcasting} seguro (sempre precedido de verificação com \texttt{instanceof}, incluindo \textit{pattern matching} do Java 21) foi aplicado estritamente onde o acesso a membros exclusivos de uma subclasse era necessário:
+\begin{itemize}
+    \item \textbf{Direcionamento pós-login (\texttt{TelaLogin.aoClicarEntrar()}):} após receber um \texttt{Usuario} genérico de \texttt{AutenticacaoService}, verifica \texttt{usuario instanceof Administrador} ou \texttt{usuario instanceof Cliente} e realiza o \textit{cast} para instanciar \texttt{TelaAdmin} ou \texttt{TelaCliente};
+    \item \textbf{Exibição e edição de atributos específicos (\texttt{PainelProdutos} e \texttt{PainelCatalogo}):} converte \texttt{Produto} para \texttt{ProdutoFisico} (exibindo \texttt{getPesoKg()}) ou \texttt{ProdutoDigital} (exibindo \texttt{getTamanhoMb()} e \texttt{getLinkDownload()});
+    \item \textbf{Detalhamento de parcelas (\texttt{DialogoPagamento.atualizarTotalExibido()}):} verifica \texttt{forma instanceof CartaoCredito} para chamar \texttt{calcularValorParcela()} e \texttt{getParcelas()};
+    \item \textbf{Serviços e persistência:} \texttt{RelatorioService.produtosComEstoqueBaixo()} filtra \texttt{ProdutoFisico} (já que digitais têm estoque ilimitado); \texttt{CatalogoService} valida o link de download de \texttt{ProdutoDigital}; e \texttt{RepositorioPedidos.linhaParaPedido()} valida e converte o \texttt{Usuario} recuperado para \texttt{Cliente}.
+\end{itemize}
+
+\begin{lstlisting}[caption={Exemplo de downcasting seguro na tela de autenticação (\texttt{TelaLogin.java}).}, label={lst:downcasting}]
+Usuario usuario = autenticacaoService.autenticar(login, senha);
+
+if (usuario instanceof Administrador) {
+    Administrador admin = (Administrador) usuario;
+    abrirJanelaPerfil(new TelaAdmin(admin, catalogoService,
+            pedidoService, relatorioService));
+} else if (usuario instanceof Cliente) {
+    Cliente cliente = (Cliente) usuario;
+    abrirJanelaPerfil(new TelaCliente(cliente, catalogoService, pedidoService));
+}
+\end{lstlisting}
+
+\subsection{Tratamento de Exceções}
+Foram criadas cinco exceções verificadas (\textit{checked}) no pacote \texttt{ecommerce.excecao} para representar violações de domínio e falhas de entrada/saída:
+\begin{itemize}
+    \item \texttt{CredenciaisInvalidasException}: lançada por \texttt{AutenticacaoService} em caso de login inexistente ou senha incorreta;
+    \item \texttt{EstoqueInsuficienteException}: lançada por \texttt{Produto.baixarEstoque()}, \texttt{Carrinho} e \texttt{PedidoService} quando a quantidade excede o estoque disponível;
+    \item \texttt{PedidoInvalidoException}: lançada por \texttt{Pedido} e \texttt{PedidoService} em operações inválidas (carrinho vazio, cancelamento de pedido já enviado/entregue, reativação de pedido cancelado ou ID inexistente);
+    \item \texttt{ProdutoNaoEncontradoException}: lançada por \texttt{RepositorioProdutos}, \texttt{CatalogoService} e \texttt{Carrinho} quando o código não é localizado;
+    \item \texttt{PersistenciaException}: encapsula falhas de \texttt{IOException}, arquivos corrompidos ou linhas mal formatadas nos repositórios, reportando o arquivo e o número exato da linha problemática.
+\end{itemize}
+
+As camadas de modelo, persistência e serviço propagam essas exceções, enquanto a camada gráfica captura-as em blocos \texttt{try-catch} e apresenta mensagens amigáveis ao usuário por meio da classe utilitária \texttt{GuiUtils} (\texttt{JOptionPane}), preservando a estabilidade da aplicação.
+
+\subsection{Interface Gráfica com Swing}
+A interface gráfica foi construída integralmente com \texttt{javax.swing} e \texttt{java.awt}, inicializada na EDT via \texttt{SwingUtilities.invokeLater} e configurada com o \textit{Look and Feel} nativo do sistema operacional em \texttt{GuiUtils.aplicarLookAndFeel()}.
+
+Utilizou-se uma combinação adequada de gerenciadores de layout (\texttt{BorderLayout}, \texttt{GridBagLayout} e \texttt{FlowLayout}) e componentes ricos: \texttt{JFrame} para as janelas principais (\texttt{TelaLogin}, \texttt{TelaAdmin}, \texttt{TelaCliente}), \texttt{JDialog} modal para fluxos pontuais (\texttt{TelaCadastroCliente} e \texttt{DialogoPagamento}), \texttt{JTabbedPane} para navegação por abas com recarga automática de dados via \texttt{ChangeListener}, \texttt{JTable} com \texttt{DefaultTableModel} não editável, \texttt{JSplitPane} para visualização simultânea de listas e detalhes, além de \texttt{JRadioButton}/\texttt{ButtonGroup} e \texttt{JComboBox} para seleção dinâmica da forma de pagamento.
+
+% ==============================================================================
+% 5. DIFICULDADES ENCONTRADAS E SOLUÇÕES ADOTADAS
+% ==============================================================================
+\section{Decisões de Projeto, Dificuldades e Soluções Adotadas}
+\label{sec:dificuldades}
+
+Durante o projeto e a implementação do sistema, o grupo enfrentou desafios técnicos e decisões de modelagem relevantes, cujas soluções estão descritas a seguir:
+
+\begin{enumerate}
+    \item \textbf{Interpretação da Regra de Juros no Cartão de Crédito:} O enunciado especifica parcelamento em até 6x, sem juros até 3x e taxa de juros de 2\% ao mês a partir da 4ª parcela. Como há diferentes interpretações comerciais possíveis (juros sobre todas as parcelas ou apenas sobre as excedentes, simples ou compostos), o grupo adotou \textbf{juros compostos de 2\% ao mês sobre as parcelas excedentes à 3ª}: $\text{total} \times 1{,}02^{(\text{parcelas} - 3)}$. Essa decisão foi escolhida por manter continuidade financeira razoável a partir da faixa sem juros (evitando um salto abrupto de 4 meses de juros logo na 4ª parcela) e está claramente documentada na classe \texttt{CartaoCredito} e no arquivo \texttt{README.txt}.
+
+    \item \textbf{Persistência de Hierarquias Polimórficas em Arquivos Texto:} Salvar e reconstruir subclasses com conjuntos distintos de atributos em arquivos \texttt{.txt} sem corrupção de dados exigiu a definição de um protocolo textual rigoroso. Adotou-se o separador \texttt{;}, validação bloqueando \texttt{;} e quebras de linha em todos os campos textuais (e \texttt{|} / \texttt{:} no código de produto), uso de \texttt{split(";", -1)} para preservar campos opcionais vazios (como parâmetros do Pix/Boleto e campo extra do Administrador) e \texttt{Locale.US} na formatação numérica, evitando conflito entre vírgula e ponto decimal conforme o idioma do sistema operacional.
+
+    \item \textbf{Consistência Transacional e Integridade Referencial sem Banco de Dados:} Como os dados residem em memória e em três arquivos independentes, uma falha de escrita durante a finalização de um pedido poderia deixar o estoque inconsistente. Em \texttt{PedidoService.finalizarPedido()}, implementou-se um mecanismo de \textit{rollback} em memória (\texttt{estornarBaixasEmMemoria}): todas as baixas de estoque são registradas e revertidas automaticamente no bloco \texttt{catch} caso ocorra qualquer erro de persistência antes da gravação definitiva. Adicionalmente, \texttt{CatalogoService.remover()} verifica se o produto está referenciado em algum pedido antes de permitir sua exclusão, impedindo que \texttt{pedidos.txt} fique com referências quebradas.
+
+    \item \textbf{Preservação do Preço Histórico nos Pedidos:} Alterações futuras no preço de um produto no catálogo não devem modificar o valor de pedidos já finalizados. Para resolver isso, \texttt{ItemPedido} armazena um \textit{snapshot} imutável de \texttt{precoUnitario} no momento da compra, persistido em \texttt{pedidos.txt} e restaurado fielmente na releitura do arquivo.
+
+    \item \textbf{Compatibilidade da Interface Swing em Ambientes Linux (Wayland):} Durante testes em gerenciadores de janelas \textit{tiling} sob Wayland, observou-se o comportamento conhecido da JVM em que janelas Swing podem abrir em branco. A equipe solucionou o problema forçando \texttt{revalidate()}/\texttt{repaint()} no evento \texttt{windowOpened} ao alternar telas em \texttt{TelaLogin} e documentando no \texttt{README.txt} o uso da variável \texttt{\_JAVA\_AWT\_WM\_NONREPARENTING=1} quando necessário.
+\end{enumerate}
+
+% ==============================================================================
+% 6. CONCLUSÃO
+% ==============================================================================
+\section{Conclusão}
+\label{sec:conclusao}
+
+O desenvolvimento do Sistema de E-commerce em Java cumpriu integralmente todos os requisitos funcionais, regras de negócio e conceitos obrigatórios estabelecidos na proposta do Trabalho Prático 2 de BCC 138. A separação clara entre as camadas de modelo, persistência, serviços, exceções e interface gráfica demonstrou, na prática, como os pilares da Programação Orientada a Objetos promovem código legível, extensível e de fácil manutenção.
+
+Em especial, a modelagem das hierarquias abstratas \texttt{Produto}, \texttt{FormaPagamento} e \texttt{Usuario} evidenciou o ganho proporcionado pelo polimorfismo: a adição de um novo tipo de produto ou de uma nova modalidade de pagamento pode ser incorporada ao sistema com alterações mínimas nas classes de pedido, carrinho e serviços. Da mesma forma, o uso criterioso de coleções, encapsulamento com cópias defensivas, tratamento de exceções específicas e persistência validada em arquivos \texttt{.txt} conferiu robustez à aplicação, proporcionando uma experiência interativa completa e consistente por meio do Java Swing.
+
+\end{document}
