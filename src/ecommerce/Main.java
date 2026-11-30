@@ -1,3 +1,11 @@
+/* 
+Trabalho feito por:
+Luiz Henrique Silva Sampaio
+Vinicius Brandao
+Kaio Simoes
+Victor Kangussu Barreto
+*/
+
 package ecommerce;
 
 /** Ponto de entrada: carrega/gera os dados, instancia repositórios e serviços e abre a TelaLogin. */
