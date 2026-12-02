@@ -222,6 +222,15 @@ Os dados são armazenados em três arquivos texto codificados em UTF-8 no diret�
 
 Na primeira execução, caso os três arquivos ainda não existam, a classe \texttt{DadosIniciais} popula e persiste automaticamente 1 administrador, 3 clientes, 10 produtos (6 físicos e 4 digitais) e 6 pedidos em diferentes situações (\texttt{AGUARDANDO\_PAGAMENTO}, \texttt{PAGO}, \texttt{ENVIADO}, \texttt{ENTREGUE} e \texttt{CANCELADO}), permitindo testar todas as funcionalidades imediatamente sem cadastro prévio.
 
+\subsection{Compilação e Execução}
+Conforme documentado no arquivo \texttt{README.md}, o projeto requer apenas o \textbf{JDK 17 ou superior} (testado com OpenJDK 21) e não possui dependências externas. A partir da raiz do projeto, a compilação de todos os arquivos-fonte para o diretório \texttt{bin/} e a execução da aplicação podem ser realizadas pelos comandos abaixo:
+
+\begin{lstlisting}[language=bash, numbers=none]
+mkdir -p bin
+javac -encoding UTF-8 -d bin $(find src -name "*.java")
+java -cp bin ecommerce.Main
+\end{lstlisting}
+
 % ==============================================================================
 % 3. DIAGRAMA DE CLASSES
 % ==============================================================================
