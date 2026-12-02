@@ -419,7 +419,7 @@ A Figura~\ref{fig:diagrama_modelo} ilustra o diagrama de classes UML da camada d
     \nodepart{three}
     + calcularTotal(...) : double\\
     + calcularValorParcela(...) : double\\
-    + pagamentoImediato() : true
+    + pagamentoImediato() : boolean
 };
 
 \node[umlclass, left=0.5cm of Cartao, text width=3.5cm] (Pix) {
@@ -428,7 +428,7 @@ A Figura~\ref{fig:diagrama_modelo} ilustra o diagrama de classes UML da camada d
     - DESCONTO = 0.05
     \nodepart{three}
     + calcularTotal(...) : double\\
-    + pagamentoImediato() : true
+    + pagamentoImediato() : boolean
 };
 
 \node[umlclass, right=0.5cm of Cartao, text width=3.7cm] (Boleto) {
@@ -437,7 +437,7 @@ A Figura~\ref{fig:diagrama_modelo} ilustra o diagrama de classes UML da camada d
     \textit{(sem juros/desconto)}
     \nodepart{three}
     + calcularTotal(...) : double\\
-    + pagamentoImediato() : false
+    + pagamentoImediato() : boolean
 };
 
 \draw[inherit] (Pix.north) -- ++(0,0.4) -| (FormaPagamento.south);
@@ -458,7 +458,7 @@ A Figura~\ref{fig:diagrama_modelo} ilustra o diagrama de classes UML da camada d
 \label{fig:diagrama_modelo}
 \end{figure}
 
-Complementarmente, a Figura~\ref{fig:arquitetura_camadas} evidencia o fluxo de dependências entre as camadas do sistema, ilustrando como a interface gráfica (\texttt{gui}) interage exclusivamente com os serviços (\texttt{servico}), que por sua vez orquestram o modelo de domínio (\texttt{modelo}), lançam exceções específicas (\texttt{excecao}) e delegam a leitura/gravação em disco à camada de persistência (\texttt{persistencia}).
+Complementarmente, a Figura~\ref{fig:arquitetura_camadas} evidencia o fluxo de dependências entre as camadas do sistema, ilustrando como a interface gráfica (\texttt{gui}) orquestra as operações de negócio exclusivamente por meio dos serviços (\texttt{servico}), utilizando as entidades de domínio (\texttt{modelo}) e tratando as exceções específicas (\texttt{excecao}), enquanto os serviços delegam a leitura e gravação em disco à camada de persistência (\texttt{persistencia}).
 
 \begin{figure}[H]
 \centering
@@ -629,15 +629,13 @@ Utilizou-se uma combinação adequada de gerenciadores de layout (\texttt{Border
 Durante o projeto e a implementação do sistema, o grupo enfrentou desafios técnicos e decisões de modelagem relevantes, cujas soluções estão descritas a seguir:
 
 \begin{enumerate}
-    \item \textbf{Interpretação da Regra de Juros no Cartão de Crédito:} O enunciado especifica parcelamento em até 6x, sem juros até 3x e taxa de juros de 2\% ao mês a partir da 4ª parcela. Como há diferentes interpretações comerciais possíveis (juros sobre todas as parcelas ou apenas sobre as excedentes, simples ou compostos), o grupo adotou \textbf{juros compostos de 2\% ao mês sobre as parcelas excedentes à 3ª}: $\text{total} \times 1{,}02^{(\text{parcelas} - 3)}$. Essa decisão foi escolhida por manter continuidade financeira razoável a partir da faixa sem juros (evitando um salto abrupto de 4 meses de juros logo na 4ª parcela) e está claramente documentada na classe \texttt{CartaoCredito} e no arquivo \texttt{README.txt}.
+    \item \textbf{Interpretação da Regra de Juros no Cartão de Crédito:} O enunciado especifica parcelamento em até 6x, sem juros até 3x e taxa de juros de 2\% ao mês a partir da 4ª parcela. Como há diferentes interpretações comerciais possíveis (juros sobre todas as parcelas ou apenas sobre as excedentes, simples ou compostos), o grupo adotou \textbf{juros compostos de 2\% ao mês sobre as parcelas excedentes à 3ª}: $\text{total} \times 1{,}02^{(\text{parcelas} - 3)}$. Essa decisão foi escolhida por manter continuidade financeira razoável a partir da faixa sem juros (evitando um salto abrupto de 4 meses de juros logo na 4ª parcela) e está claramente documentada na classe \texttt{CartaoCredito} e no arquivo \texttt{README.md}.
 
     \item \textbf{Persistência de Hierarquias Polimórficas em Arquivos Texto:} Salvar e reconstruir subclasses com conjuntos distintos de atributos em arquivos \texttt{.txt} sem corrupção de dados exigiu a definição de um protocolo textual rigoroso. Adotou-se o separador \texttt{;}, validação bloqueando \texttt{;} e quebras de linha em todos os campos textuais (e \texttt{|} / \texttt{:} no código de produto), uso de \texttt{split(";", -1)} para preservar campos opcionais vazios (como parâmetros do Pix/Boleto e campo extra do Administrador) e \texttt{Locale.US} na formatação numérica, evitando conflito entre vírgula e ponto decimal conforme o idioma do sistema operacional.
 
     \item \textbf{Consistência Transacional e Integridade Referencial sem Banco de Dados:} Como os dados residem em memória e em três arquivos independentes, uma falha de escrita durante a finalização de um pedido poderia deixar o estoque inconsistente. Em \texttt{PedidoService.finalizarPedido()}, implementou-se um mecanismo de \textit{rollback} em memória (\texttt{estornarBaixasEmMemoria}): todas as baixas de estoque são registradas e revertidas automaticamente no bloco \texttt{catch} caso ocorra qualquer erro de persistência antes da gravação definitiva. Adicionalmente, \texttt{CatalogoService.remover()} verifica se o produto está referenciado em algum pedido antes de permitir sua exclusão, impedindo que \texttt{pedidos.txt} fique com referências quebradas.
 
     \item \textbf{Preservação do Preço Histórico nos Pedidos:} Alterações futuras no preço de um produto no catálogo não devem modificar o valor de pedidos já finalizados. Para resolver isso, \texttt{ItemPedido} armazena um \textit{snapshot} imutável de \texttt{precoUnitario} no momento da compra, persistido em \texttt{pedidos.txt} e restaurado fielmente na releitura do arquivo.
-
-    \item \textbf{Compatibilidade da Interface Swing em Ambientes Linux (Wayland):} Durante testes em gerenciadores de janelas \textit{tiling} sob Wayland, observou-se o comportamento conhecido da JVM em que janelas Swing podem abrir em branco. A equipe solucionou o problema forçando \texttt{revalidate()}/\texttt{repaint()} no evento \texttt{windowOpened} ao alternar telas em \texttt{TelaLogin} e documentando no \texttt{README.txt} o uso da variável \texttt{\_JAVA\_AWT\_WM\_NONREPARENTING=1} quando necessário.
 \end{enumerate}
 
 % ==============================================================================
