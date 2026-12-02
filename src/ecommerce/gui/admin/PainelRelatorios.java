@@ -103,6 +103,7 @@ public class PainelRelatorios extends JPanel {
         add(split, BorderLayout.CENTER);
     }
 
+    /** Recarrega faturamento, relatório geral e tabelas analíticas. */
     public void atualizar() {
         if (relatorioService == null) {
             return;

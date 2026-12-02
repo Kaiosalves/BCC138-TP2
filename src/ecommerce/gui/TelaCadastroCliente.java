@@ -38,6 +38,7 @@ public class TelaCadastroCliente extends JDialog {
         montarComponentes();
     }
 
+    /** Monta os campos do formulário de cadastro e os botões de ação. */
     private void montarComponentes() {
         setLayout(new BorderLayout(10, 10));
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -91,6 +92,7 @@ public class TelaCadastroCliente extends JDialog {
         setResizable(false);
     }
 
+    /** Adiciona um par rótulo/campo em uma linha do GridBagLayout. */
     private void adicionarLinha(JPanel painel, GridBagConstraints gbc, int linha, String rotulo, JTextField campo) {
         gbc.gridx = 0;
         gbc.gridy = linha;

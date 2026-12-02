@@ -86,6 +86,7 @@ public class TelaCliente extends JFrame {
         abas.addTab("Carrinho", painelCarrinho);
         abas.addTab("Meus pedidos", painelMeusPedidos);
 
+        // Atualiza a aba selecionada ao alternar entre Catálogo, Carrinho e Meus pedidos
         abas.addChangeListener(e -> {
             int idx = abas.getSelectedIndex();
             if (idx == 0) {
@@ -107,6 +108,7 @@ public class TelaCliente extends JFrame {
         setLocationRelativeTo(null);
     }
 
+    /** Monta a aba "Meus pedidos" com tabela, área de resumo e botão de cancelamento. */
     private JPanel criarPainelMeusPedidos() {
         JPanel painel = new JPanel(new BorderLayout(10, 10));
         painel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
@@ -154,6 +156,7 @@ public class TelaCliente extends JFrame {
         atualizarMeusPedidos();
     }
 
+    /** Atualiza o título da aba Carrinho exibindo a quantidade de itens. */
     private void atualizarTituloAbaCarrinho() {
         if (abas == null || abas.getTabCount() < 2) {
             return;
@@ -168,6 +171,7 @@ public class TelaCliente extends JFrame {
         }
     }
 
+    /** Recarrega a lista de pedidos do cliente autenticado. */
     private void atualizarMeusPedidos() {
         if (modeloPedidos == null) {
             return;
@@ -222,6 +226,7 @@ public class TelaCliente extends JFrame {
         areaResumoPedido.setCaretPosition(0);
     }
 
+    /** Cancela o pedido selecionado caso seu status permita cancelamento. */
     private void aoCancelarPedidoSelecionado() {
         Pedido selecionado = getPedidoSelecionado();
         if (selecionado == null) {

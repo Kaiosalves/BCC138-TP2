@@ -165,6 +165,7 @@ public class DialogoPagamento extends JDialog {
         painel.add(valor, gbc);
     }
 
+    /** Instancia a forma de pagamento selecionada nos botões de opção. */
     private FormaPagamento criarFormaSelecionada() {
         if (rbPix.isSelected()) {
             return new Pix();
@@ -183,6 +184,7 @@ public class DialogoPagamento extends JDialog {
             double total = forma.calcularTotal(subtotal, frete);
 
             String condicao = forma.getDescricao();
+            // Downcasting para exibir o valor de cada parcela no cartão de crédito
             if (forma instanceof CartaoCredito) {
                 CartaoCredito cartao = (CartaoCredito) forma;
                 double valorParcela = cartao.calcularValorParcela(subtotal, frete);
@@ -199,6 +201,7 @@ public class DialogoPagamento extends JDialog {
         }
     }
 
+    /** Registra a forma de pagamento escolhida e fecha o diálogo. */
     private void aoConfirmar() {
         try {
             this.formaEscolhida = criarFormaSelecionada();

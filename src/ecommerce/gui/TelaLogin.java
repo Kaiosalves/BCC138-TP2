@@ -56,6 +56,7 @@ public class TelaLogin extends JFrame {
         montarComponentes();
     }
 
+    /** Monta o cabeçalho, formulário de login e botões de ação. */
     private void montarComponentes() {
         setTitle("Loja Virtual — Login");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -134,6 +135,7 @@ public class TelaLogin extends JFrame {
         try {
             Usuario usuario = autenticacaoService.autenticar(login, senha);
 
+            // Direciona para a tela correspondente ao perfil usando downcasting
             if (usuario instanceof Administrador) {
                 if (catalogoService == null || pedidoService == null || relatorioService == null) {
                     GuiUtils.mostrarErro(this, "Serviços administrativos não configurados.");
@@ -160,6 +162,7 @@ public class TelaLogin extends JFrame {
         }
     }
 
+    /** Oculta a tela de login e a reexibe quando a janela do perfil é fechada. */
     private void abrirJanelaPerfil(JFrame telaDestino) {
         campoSenha.setText("");
         setVisible(false);
@@ -179,6 +182,7 @@ public class TelaLogin extends JFrame {
         telaDestino.setVisible(true);
     }
 
+    /** Abre o diálogo modal de auto-cadastro de cliente. */
     private void abrirCadastro() {
         if (autenticacaoService == null) {
             GuiUtils.mostrarErro(this, "Serviço de autenticação não configurado.");

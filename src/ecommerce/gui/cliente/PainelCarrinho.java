@@ -148,6 +148,7 @@ public class PainelCarrinho extends JPanel {
         painel.add(valor, gbc);
     }
 
+    /** Atualiza a tabela de itens e os valores de subtotal, frete e total estimado. */
     public void atualizarTabela() {
         modeloTabela.setRowCount(0);
         itensExibidos.clear();
@@ -208,6 +209,7 @@ public class PainelCarrinho extends JPanel {
         return itensExibidos.get(linha);
     }
 
+    /** Atualiza a quantidade do item selecionado respeitando o estoque disponível. */
     private void aoAlterarQuantidade() {
         ItemPedido item = getItemSelecionado();
         if (item == null) {
@@ -226,6 +228,7 @@ public class PainelCarrinho extends JPanel {
         }
     }
 
+    /** Remove o item selecionado do carrinho. */
     private void aoRemoverItem() {
         ItemPedido item = getItemSelecionado();
         if (item == null) {
@@ -243,6 +246,7 @@ public class PainelCarrinho extends JPanel {
         }
     }
 
+    /** Esvazia todos os itens do carrinho após confirmação. */
     private void aoLimparCarrinho() {
         if (carrinho == null || carrinho.estaVazio()) {
             return;
@@ -285,6 +289,7 @@ public class PainelCarrinho extends JPanel {
         }
     }
 
+    /** Exibe o resumo completo do pedido recém-finalizado em um diálogo. */
     private void exibirResumoPedidoFinalizado(Pedido pedido) {
         JTextArea area = new JTextArea(pedido.gerarResumo());
         area.setEditable(false);

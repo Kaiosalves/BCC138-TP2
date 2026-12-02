@@ -224,6 +224,7 @@ public class PainelProdutos extends JPanel {
         painel.add(componente, gbc);
     }
 
+    /** Atualiza a tabela de produtos aplicando o filtro de busca por nome. */
     public void atualizarTabela() {
         modeloTabela.setRowCount(0);
         produtosExibidos.clear();
@@ -245,6 +246,7 @@ public class PainelProdutos extends JPanel {
             for (Produto p : produtosExibidos) {
                 String estoqueTexto = p.temEstoqueLimitado() ? String.valueOf(p.getEstoque()) : "Ilimitado";
                 String detalhes = "";
+                // Downcasting para exibir peso (físico) ou tamanho (digital)
                 if (p instanceof ProdutoFisico) {
                     ProdutoFisico pf = (ProdutoFisico) p;
                     detalhes = String.format("%.2f kg", pf.getPesoKg());
@@ -334,6 +336,7 @@ public class PainelProdutos extends JPanel {
         return new ProdutoDigital(codigo, nome, descricao, categoria, preco, tamanhoMb, linkDownload);
     }
 
+    /** Cadastra um novo produto ou atualiza o selecionado conforme o modo do formulário. */
     private void aoSalvar() {
         try {
             Produto produto = lerFormulario();
@@ -355,6 +358,7 @@ public class PainelProdutos extends JPanel {
         }
     }
 
+    /** Remove o produto selecionado após confirmação do administrador. */
     private void aoExcluir() {
         int linha = tabelaProdutos.getSelectedRow();
         if (linha < 0 || linha >= produtosExibidos.size()) {
@@ -382,6 +386,7 @@ public class PainelProdutos extends JPanel {
         }
     }
 
+    /** Alterna o CardLayout para exibir os campos específicos de produto físico ou digital. */
     private void alternarCamposPorTipo() {
         if (TIPO_DIGITAL.equals(comboTipo.getSelectedItem())) {
             cardEspecifico.show(painelEspecifico, CARD_DIGITAL);
@@ -390,6 +395,7 @@ public class PainelProdutos extends JPanel {
         }
     }
 
+    /** Reseta o formulário para o modo de cadastro de um novo produto. */
     private void limparFormulario() {
         editando = false;
         tabelaProdutos.clearSelection();

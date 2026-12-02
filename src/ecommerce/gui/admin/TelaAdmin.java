@@ -68,6 +68,7 @@ public class TelaAdmin extends JFrame {
         abas.addTab("Pedidos", painelPedidos);
         abas.addTab("Relatórios", painelRelatorios);
 
+        // Atualiza os dados da aba sempre que o administrador alterna entre elas
         abas.addChangeListener(e -> {
             int idx = abas.getSelectedIndex();
             if (idx == 0) {
@@ -87,6 +88,7 @@ public class TelaAdmin extends JFrame {
         setLocationRelativeTo(null);
     }
 
+    /** Encerra a sessão do administrador após confirmação. */
     private void sair() {
         if (GuiUtils.confirmar(this, "Deseja encerrar a sessão do administrador?", "Sair")) {
             dispose();

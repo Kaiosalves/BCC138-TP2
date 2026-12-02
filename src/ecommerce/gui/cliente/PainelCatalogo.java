@@ -122,6 +122,7 @@ public class PainelCatalogo extends JPanel {
         add(split, BorderLayout.CENTER);
     }
 
+    /** Monta o painel lateral direito com os detalhes do produto e botão de compra. */
     private JPanel criarPainelDetalhes() {
         JPanel container = new JPanel(new BorderLayout(8, 8));
         container.setBorder(BorderFactory.createTitledBorder("Detalhes do Produto"));
@@ -198,6 +199,7 @@ public class PainelCatalogo extends JPanel {
         painel.add(valor, gbc);
     }
 
+    /** Recarrega a tabela de produtos disponíveis aplicando os filtros de busca e categoria. */
     public void atualizarLista() {
         modeloTabela.setRowCount(0);
         produtosExibidos.clear();
@@ -248,6 +250,7 @@ public class PainelCatalogo extends JPanel {
         }
     }
 
+    /** Atualiza as opções do combo de categorias com base nos produtos disponíveis. */
     private void atualizarComboCategorias(List<Produto> disponiveis) {
         if (comboCategoria == null) {
             return;

@@ -31,13 +31,16 @@ public class Main {
     private static final String ARQUIVO_PEDIDOS = "dados/pedidos.txt";
 
     public static void main(String[] args) {
+        // Inicia a interface Swing na thread de eventos (EDT)
         SwingUtilities.invokeLater(() -> {
             GuiUtils.aplicarLookAndFeel();
 
+            // Instancia repositórios apontando para os arquivos .txt
             RepositorioUsuarios repoUsuarios = new RepositorioUsuarios(ARQUIVO_USUARIOS);
             RepositorioProdutos repoProdutos = new RepositorioProdutos(ARQUIVO_PRODUTOS);
             RepositorioPedidos repoPedidos = new RepositorioPedidos(ARQUIVO_PEDIDOS, repoUsuarios, repoProdutos);
 
+            // Carrega os dados existentes ou gera os dados iniciais de exemplo
             try {
                 DadosIniciais.gerarSeNecessario(repoUsuarios, repoProdutos, repoPedidos);
             } catch (PersistenciaException e) {
@@ -49,6 +52,7 @@ public class Main {
                 return;
             }
 
+            // Inicializa os serviços e abre a tela de login
             AutenticacaoService autenticacaoService = new AutenticacaoService(repoUsuarios);
             CatalogoService catalogoService = new CatalogoService(repoProdutos, repoPedidos);
             PedidoService pedidoService = new PedidoService(repoPedidos, repoProdutos);

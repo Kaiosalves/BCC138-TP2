@@ -110,6 +110,7 @@ public class PainelPedidos extends JPanel {
         add(painelAcoes, BorderLayout.SOUTH);
     }
 
+    /** Recarrega a tabela de pedidos aplicando o filtro de status selecionado. */
     public void atualizarTabela() {
         modeloTabela.setRowCount(0);
         pedidosExibidos.clear();
@@ -149,6 +150,7 @@ public class PainelPedidos extends JPanel {
         }
     }
 
+    /** Atualiza a área de texto com os detalhes do pedido selecionado. */
     private void exibirResumoSelecionado() {
         Pedido selecionado = getPedidoSelecionado();
         if (selecionado == null) {
@@ -179,6 +181,7 @@ public class PainelPedidos extends JPanel {
         return selecionado.getId();
     }
 
+    /** Altera o status do pedido selecionado para o valor escolhido no combo. */
     private void aoAtualizarStatus() {
         Integer idPedido = exigirIdPedidoSelecionado();
         if (idPedido == null) {
@@ -200,6 +203,7 @@ public class PainelPedidos extends JPanel {
         }
     }
 
+    /** Confirma o pagamento de um pedido pendente (ex.: boleto bancário). */
     private void aoConfirmarPagamento() {
         Integer idPedido = exigirIdPedidoSelecionado();
         if (idPedido == null) {
@@ -217,6 +221,7 @@ public class PainelPedidos extends JPanel {
         }
     }
 
+    /** Cancela o pedido selecionado após confirmação, devolvendo os itens ao estoque. */
     private void aoCancelar() {
         Integer idPedido = exigirIdPedidoSelecionado();
         if (idPedido == null) {
